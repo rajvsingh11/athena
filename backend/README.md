@@ -182,6 +182,42 @@ alembic upgrade head
 
 For more information about database creation, initialization, and schema management, refer to the database setup section in the root README.
 
+### Authentication
+
+Athena uses password hashing and signed JWT bearer tokens for API authentication.
+
+**Register a user**
+
+`POST /api/v1/auth/register`
+
+```json
+{
+  "name": "Example User",
+  "email": "user@example.com",
+  "password": "a-strong-password"
+}
+```
+
+**Log in**
+
+`POST /api/v1/auth/login`
+
+Provide the registered email and password. A successful response contains an access token and its token type.
+
+**Access the current user**
+
+`GET /api/v1/auth/me`
+
+Send the token in the HTTP Authorization header:
+
+```text
+Authorization: Bearer <access_token>
+```
+
+Access tokens expire according to `ACCESS_TOKEN_EXPIRE_MINUTES`. The JWT signing key must be configured securely through the environment and must never be committed to Git.
+
+Authentication is an ongoing security responsibility. Production deployment requires additional controls, including rate limiting, account recovery, secret management, and an appropriate token revocation strategy.
+
 ## API Testing
 
 The backend is designed to support automated tests using Pytest.
