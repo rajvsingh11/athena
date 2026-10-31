@@ -218,6 +218,45 @@ Access tokens expire according to `ACCESS_TOKEN_EXPIRE_MINUTES`. The JWT signing
 
 Authentication is an ongoing security responsibility. Production deployment requires additional controls, including rate limiting, account recovery, secret management, and an appropriate token revocation strategy.
 
+## User Profiles
+
+Athena supports authenticated, structured user profiles for personalization.
+
+All profile endpoints require a valid JWT bearer token.
+
+**Create a profile**
+
+`POST /api/v1/profiles/me`
+
+```json
+{
+  "gender": "female",
+  "activity_level": "moderate",
+  "dietary_preference": "vegetarian",
+  "fitness_goal": "weight_gain"
+}
+```
+
+**Retrieve the current user's profile**
+
+`GET /api/v1/profiles/me`
+
+**Update the current user's profile**
+
+`PATCH /api/v1/profiles/me`
+
+```json
+{
+  "dietary_preference": "vegan"
+}
+```
+
+PATCH updates only the supplied fields. Existing values remain unchanged when omitted.
+
+Profile ownership is derived from the authenticated JWT. Clients cannot specify another user's ID to access or modify their profile.
+
+Profile data is stored separately from account credentials in PostgreSQL.
+
 ## API Testing
 
 The backend is designed to support automated tests using Pytest.
