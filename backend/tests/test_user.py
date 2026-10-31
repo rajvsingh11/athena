@@ -1,14 +1,6 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-
-client = TestClient(app)
-
-
-def test_create_and_retrieve_user():
+def test_create_and_retrieve_user(client):
     email = f"test-{uuid4().hex}@example.com"
 
     create_response = client.post(
@@ -37,7 +29,7 @@ def test_create_and_retrieve_user():
     assert get_response.json()["id"] == user_id
 
 
-def test_retrieve_nonexistent_user():
+def test_retrieve_nonexistent_user(client):
     response = client.get("/api/v1/users/2147483647")
 
     assert response.status_code == 404

@@ -10,6 +10,7 @@ class Settings:
     DATABASE_NAME: str = os.getenv("DATABASE_NAME", "athena_dev")
     DATABASE_USER: str = os.getenv("DATABASE_USER", "postgres")
     DATABASE_PASSWORD: str = os.getenv("DATABASE_PASSWORD", "Singh@11")
+    DATABASE_TEST: str= os.getenv("DATABASE_TEST", "athena_test")
     
     #Security settings
     JWT_SECRET_KEY: str = os.getenv(

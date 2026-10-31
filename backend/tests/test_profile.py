@@ -1,14 +1,6 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-
-client = TestClient(app)
-
-
-def create_authenticated_user():
+def create_authenticated_user(client):
     email = f"profile-{uuid4().hex}@example.com"
     password = "Athena-test-password-123"
 
@@ -40,7 +32,7 @@ def create_authenticated_user():
     }
 
 
-def test_profile_lifecycle():
+def test_profile_lifecycle(client):
     headers = create_authenticated_user()
 
     # Create
@@ -83,7 +75,7 @@ def test_profile_lifecycle():
     assert updated["activity_level"] == "moderate"
 
 
-def test_profile_requires_authentication():
+def test_profile_requires_authentication(client):
     response = client.get("/api/v1/profiles/me")
 
     assert response.status_code == 401

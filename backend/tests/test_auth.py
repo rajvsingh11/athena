@@ -1,14 +1,7 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 
-from app.main import app
-
-
-client = TestClient(app)
-
-
-def test_register_login_and_get_me():
+def test_register_login_and_get_me(client):
     email = f"auth-{uuid4().hex}@example.com"
     password = "Athena-test-password-123"
 
@@ -54,7 +47,7 @@ def test_register_login_and_get_me():
     assert me_response.json()["email"] == email
 
 
-def test_login_with_wrong_password():
+def test_login_with_wrong_password(client):
     email = f"auth-{uuid4().hex}@example.com"
     password = "Athena-test-password-123"
 
@@ -78,7 +71,7 @@ def test_login_with_wrong_password():
     assert response.status_code == 401
 
 
-def test_protected_endpoint_without_token():
+def test_protected_endpoint_without_token(client):
     response = client.get("/api/v1/auth/me")
 
     assert response.status_code == 403 or response.status_code == 401
