@@ -33,7 +33,7 @@ def create_authenticated_user(client):
 
 
 def test_profile_lifecycle(client):
-    headers = create_authenticated_user()
+    headers = create_authenticated_user(client)
 
     # Create
     create_response = client.post(
