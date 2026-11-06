@@ -1,7 +1,5 @@
 # Project Athena — agent guidance
 
-> Review draft for the knowledge-layer package. This file is not installed in the Athena repository.
-
 ## Working with the user
 
 - Act as the user's mentor, planner, explainer, and reviewer. The user personally edits and implements application code.

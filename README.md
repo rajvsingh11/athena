@@ -21,7 +21,7 @@
 | Vector DB         | `ChromaDB`                                |
 | Short Term Memory | `Redis` (Coversational memory)            |
 | Long Term Memory  | `PostgreSQL` (User Database)              |
-| Autentication     | `Firebase Auth`                           |
+| Autentication     | `password hashing` `JWTs`                 |
 
 ## System Architecture
 
@@ -240,28 +240,6 @@ Replace the directory placeholder with the actual frontend path in the repositor
 - [Backend and Database Setup](backend/README.md)
 
 **Note:** The backend API and database functionality are being developed incrementally. Redis-based conversational memory, long-term memory workflows, vector retrieval, LLM integration, and full frontend-backend integration should be treated as work in progress until implemented and tested.
-
-## Current Development Status
-
-Development is being carried out incrementally, with the backend foundation established before integrating the complete RAG and memory-aware recommendation pipeline.
-
-| Component                                | Status                            |
-| ---------------------------------------- | --------------------------------- |
-| Project planning and architecture        | Defined                           |
-| Backend project structure                | Established                       |
-| FastAPI application                      | Under development                 |
-| PostgreSQL integration                   | Under development                 |
-| SQLAlchemy ORM models                    | Under development                 |
-| Alembic migrations                       | Configured for schema management  |
-| API request/response schemas             | Under development                 |
-| Redis short-term memory                  | Planned                           |
-| Long-term user memory workflow           | Planned for integration           |
-| PCOS knowledge base and vector retrieval | Planned for integration           |
-| LLM-based response generation            | Planned for integration           |
-| Flutter-backend integration              | Pending end-to-end implementation |
-| Quantitative evaluation                  | Planned                           |
-
-_Update this table as features are completed and tested._
 
 ## Safety and Scope
 

@@ -11,7 +11,6 @@
 
 - ChatGPT project: Project Athena (`g-p-6a1841432fd88191800523ced6ba4a8c`).
 - Sixteen uploaded PDFs, numbered `sources/1.pdf` through `sources/16.pdf`, with extracted text under `.work/text/1.txt` through `.work/text/16.txt`.
-- `literature_survey.tex` and `literature_survey_references.bib`.
 - Project chats: `1. Idea+Refine+Docs`, `2. Planning+Architecture`, `3. Docs+Synopsis`, `4. Workflow & Understanding`, `Dev 1.0`, `Dev 1.1`, `Dev 2.0`, `Research`, `Notes`, and `Local Development Ecosystem`.
 - Sprint records in the repository docs (`SPRINT_00.md`–`SPRINT_05.md`) and relevant conversation history were considered; summaries distinguish historical chat reports from current code evidence.
 
@@ -39,5 +38,5 @@ The project-authored survey synthesizes these sources; verify original papers be
 ## Unavailable / limits
 
 - `Dev 2.1.txt` and `Research.txt` were not found in the accessible project files.
-- Older checked-in `docs/SOURCE_INVENTORY.md` describes a literature-only mirror without application code. That statement conflicts with the current public repository tree and appears stale or scoped to a different mirror. The conflict is retained in `OPEN_QUESTIONS.md`.
+
 - Exact live database contents, deployment configuration, current test results, and uncommitted local changes were not inspected.
