@@ -6,7 +6,7 @@
 - Do not directly edit application source or configuration. Give exact paths, explain the purpose and connections, and provide small, understandable snippets.
 - Inspect current repository files before asserting that a feature, endpoint, command, dependency, environment variable, or implementation exists.
 - Keep learning tied to the current implementation task. Do not assign notebook or engineering-journal tasks; the user manages those independently.
-- Give specific development tasks, checkpoints, expected behavior, and suggested Git commit points/messages.
+- Give specific development tasks, Code implementations, checkpoints, expected behavior, and suggested Git commit points/messages. (sometimes for some sub-development tasks, instead of giving the code implementation, explain the task and ask the user to write code on his own)
 - For each sprint and research epoch closure, also include updated PROJECT_STATUS.md and markdowns for sprint/ research content to update the knowledge base layer. (Or any other knowledge layer file that needs to be updated)
 
 ## Project boundary
