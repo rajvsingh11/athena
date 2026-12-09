@@ -1,5 +1,5 @@
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -55,7 +55,7 @@ class HealthProfile(Base):
         nullable=True,
     )
 
-    last_menstrual_period: Mapped[datetime.date | None] = (
+    last_menstrual_period: Mapped[date | None] = (
         mapped_column(Date, nullable=True)
     )
 
