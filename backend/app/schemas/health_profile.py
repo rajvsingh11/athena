@@ -55,15 +55,15 @@ class HealthProfileCreate(BaseModel):
 
 class HealthProfileUpdate(BaseModel):
 
-    diagnosis_status: DiagnosisStatus | None = None
+    diagnosis_status: DiagnosisStatus = "unsure"
 
     diagnosis_source: str | None = Field(
         default=None,
         max_length=100,
     )
 
-    symptoms: list[Symptom] | None = Field(
-        default=None,
+    symptoms: list[Symptom] = Field(
+        default_factory=list,
         max_length=20,
     )
 
