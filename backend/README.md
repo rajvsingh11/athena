@@ -257,6 +257,48 @@ Profile ownership is derived from the authenticated JWT. Clients cannot specify 
 
 Profile data is stored separately from account credentials in PostgreSQL.
 
+## Health Profile Management
+
+Athena supports authenticated health profile management.
+
+Health information is stored separately from general user profile information.
+
+### Endpoints
+
+| Method | Endpoint                          | Description                            |
+| ------ | --------------------------------- | -------------------------------------- |
+| PUT    | /api/v1/health-profile/me         | Create or reactivate health profile    |
+| GET    | /api/v1/health-profile/me         | Retrieve health profile                |
+| PATCH  | /api/v1/health-profile/me         | Update health profile                  |
+| DELETE | /api/v1/health-profile/me/consent | Revoke consent and erase health fields |
+
+### Consent
+
+Users must explicitly grant consent before storing health information.
+
+The application records:
+
+- Consent status
+- Consent timestamp
+- Consent revocation timestamp
+
+Revoking consent clears the stored health information.
+
+### Health Information
+
+The current health profile supports:
+
+- PCOS diagnosis status
+- Diagnosis source
+- User-reported symptoms
+- Menstrual pattern
+- Last menstrual period
+
+Diagnosis status is user-reported and is not independently verified by Athena.
+
+All endpoints require JWT authentication.
+Health profile ownership is derived from the authenticated user.
+
 ## API Testing
 
 The backend is designed to support automated tests using Pytest.
