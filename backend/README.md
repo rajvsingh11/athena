@@ -299,6 +299,51 @@ Diagnosis status is user-reported and is not independently verified by Athena.
 All endpoints require JWT authentication.
 Health profile ownership is derived from the authenticated user.
 
+## Medical Knowledge Document Ingestion
+
+Athena supports PDF and TXT ingestion for its curated medical knowledge base.
+
+### Supported document formats
+
+- PDF
+- TXT (UTF-8)
+
+Maximum upload size: 15 MB.
+
+### API endpoints
+
+| Method | Endpoint                      | Purpose                  |
+| ------ | ----------------------------- | ------------------------ |
+| POST   | /api/v1/documents/ingest      | Ingest a document        |
+| GET    | /api/v1/documents/            | List ingested documents  |
+| GET    | /api/v1/documents/{id}/chunks | Retrieve document chunks |
+
+All endpoints require JWT authentication.
+
+### Ingestion pipeline
+
+1. Validate the uploaded file.
+2. Calculate its SHA-256 hash.
+3. Extract document text.
+4. Normalize extracted text.
+5. Divide text into overlapping chunks.
+6. Preserve page and chunk identifiers.
+7. Store document metadata and chunks in PostgreSQL.
+
+### Duplicate prevention
+
+SHA-256 hashes are used to identify previously ingested files.
+
+### Current limitations
+
+- Scanned PDF OCR is not supported.
+- Embeddings are not generated yet.
+- Vector similarity search is not available yet.
+- LLM integration is not available yet.
+- Document ingestion is currently an authenticated development operation; production administrator authorization is still required.
+
+This component prepares the knowledge base for the embedding and vector retrieval stages.
+
 ## API Testing
 
 The backend is designed to support automated tests using Pytest.
