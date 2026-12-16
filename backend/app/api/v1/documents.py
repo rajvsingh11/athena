@@ -5,6 +5,12 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated
 
+from fastapi import HTTPException
+
+from app.services.embeddings.indexing_service import (
+    IndexingService,
+)
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -215,3 +221,41 @@ def get_document_chunks(
         document.chunks,
         key=lambda chunk: chunk.chunk_index,
     )
+
+@router.post("/{document_id}/index")
+def index_document(
+    document_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    document = db.get(Document, document_id)
+
+    if document is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    service = IndexingService()
+
+    try:
+
+        indexed_count = service.index_document(
+            db=db,
+            document_id=document_id,
+        )
+
+        return {
+            "document_id": document_id,
+            "indexed_chunks": indexed_count,
+            "message": "Document indexing completed.",
+        }
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Document indexing failed.",
+        )
