@@ -1,4 +1,4 @@
-
+from pgvector.sqlalchemy import Vector
 from datetime import datetime
 
 from sqlalchemy import (
@@ -65,7 +65,12 @@ class DocumentChunk(Base):
         server_default=func.now(),
         nullable=False,
     )
-
+    
+    embedding: Mapped[list[float] | None] = mapped_column(
+    Vector(384),
+    nullable=True,
+    )
+    
     document = relationship(
         "Document",
         back_populates="chunks",
