@@ -14,3 +14,6 @@ alembic>=1.13,<2.0
 
 pymupdf>=1.24,<2.0
 python-multipart>=0.0.9
+
+pgvector
+sentence-transformers
