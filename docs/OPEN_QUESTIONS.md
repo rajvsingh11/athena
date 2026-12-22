@@ -35,3 +35,25 @@
 
 20. Root README quick-start commands and migration paths need reconciliation against the actual backend layout (`backend/migration/`, active routers, settings). Should repository documentation be updated in a later, explicitly authorized task?
 21. Confirm whether candidate profile fields (date of birth and gender included) are necessary and how data minimisation and user deletion will work.
+
+### Sprint 8 — Retrieval and corpus governance
+
+22. Is `sentence-transformers/all-MiniLM-L6-v2` sufficiently effective for PCOS medical-document retrieval, or should it be compared against medical-domain embedding models?
+
+23. What labeled query-document dataset will be used to evaluate retrieval quality?
+
+24. What are the acceptance targets for Recall@K, Precision@K, MRR and nDCG?
+
+25. Who will review and approve documents before they enter the production medical corpus?
+
+26. Which source metadata fields are mandatory for a document to become eligible for retrieval?
+
+27. How will superseded guidelines, publication corrections and conflicting evidence be handled?
+
+28. Should semantic retrieval eventually be combined with PostgreSQL full-text search?
+
+29. What corpus size and query-latency measurements will justify introducing HNSW or IVFFlat?
+
+30. Should indexing remain a synchronous endpoint for the prototype, or move to background jobs with resumable batches?
+
+31. How will the API ensure that only approved documents are included in production retrieval?

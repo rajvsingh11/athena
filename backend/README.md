@@ -299,9 +299,9 @@ Diagnosis status is user-reported and is not independently verified by Athena.
 All endpoints require JWT authentication.
 Health profile ownership is derived from the authenticated user.
 
-## Medical Knowledge Document Ingestion
+## Medical Knowledge Base: Ingestion, Embeddings and Retrieval
 
-Athena supports PDF and TXT ingestion for its curated medical knowledge base.
+Athena has an initial document ingestion and semantic retrieval pipeline.
 
 ### Supported document formats
 
@@ -310,39 +310,78 @@ Athena supports PDF and TXT ingestion for its curated medical knowledge base.
 
 Maximum upload size: 15 MB.
 
-### API endpoints
+### Ingestion endpoints
 
-| Method | Endpoint                      | Purpose                  |
-| ------ | ----------------------------- | ------------------------ |
-| POST   | /api/v1/documents/ingest      | Ingest a document        |
-| GET    | /api/v1/documents/            | List ingested documents  |
-| GET    | /api/v1/documents/{id}/chunks | Retrieve document chunks |
+| Method | Endpoint                        | Purpose                  |
+| ------ | ------------------------------- | ------------------------ |
+| POST   | `/api/v1/documents/ingest`      | Ingest a document        |
+| GET    | `/api/v1/documents/`            | List documents           |
+| GET    | `/api/v1/documents/{id}/chunks` | Retrieve document chunks |
 
-All endpoints require JWT authentication.
+### Embedding and indexing
 
-### Ingestion pipeline
+The current embedding implementation uses:
 
-1. Validate the uploaded file.
-2. Calculate its SHA-256 hash.
-3. Extract document text.
-4. Normalize extracted text.
-5. Divide text into overlapping chunks.
-6. Preserve page and chunk identifiers.
-7. Store document metadata and chunks in PostgreSQL.
+- Model: `sentence-transformers/all-MiniLM-L6-v2`
+- Embedding dimension: 384
+- Embedding library: Sentence Transformers
+- Vector storage: PostgreSQL with pgvector
+- Similarity metric: Cosine distance
 
-### Duplicate prevention
+The embedding service generates normalized vectors for individual texts and batches of texts.
 
-SHA-256 hashes are used to identify previously ingested files.
+Document indexing is performed separately from ingestion. This allows stored chunks to be indexed or re-indexed without uploading the original document again.
 
-### Current limitations
+### Semantic retrieval API
 
-- Scanned PDF OCR is not supported.
-- Embeddings are not generated yet.
-- Vector similarity search is not available yet.
-- LLM integration is not available yet.
-- Document ingestion is currently an authenticated development operation; production administrator authorization is still required.
+| Method | Endpoint                       | Purpose                                |
+| ------ | ------------------------------ | -------------------------------------- |
+| POST   | `/api/v1/retrieval/search`     | Search the knowledge base              |
+| POST   | `/api/v1/documents/{id}/index` | Generate embeddings for pending chunks |
 
-This component prepares the knowledge base for the embedding and vector retrieval stages.
+All these endpoints require JWT authentication.
+
+Example retrieval request:
+
+```json
+{
+  "query": "What lifestyle habits are relevant to PCOS management?",
+  "top_k": 5
+}
+```
+
+The retrieval response includes:
+
+- Chunk ID
+- Document ID
+- Document title
+- Source
+- Page number
+- Chunk index
+- Retrieved text
+- Similarity score
+
+### Retrieval implementation
+
+The current retrieval process:
+
+1. Validates the search query.
+2. Generates an embedding using the configured model.
+3. Calculates cosine distance against stored vectors.
+4. Retrieves the most similar document chunks.
+5. Returns the chunk text with source metadata.
+
+### Important limitations
+
+- The embedding model is an initial baseline, not a medically validated retrieval model.
+- Retrieval similarity does not establish medical correctness.
+- OCR for scanned PDFs is not supported.
+- No LLM response generation is integrated yet.
+- No conversational memory is integrated yet.
+- Source approval and administrator-only ingestion controls remain outstanding.
+- Retrieval performance has not yet been benchmarked against a dedicated evaluation dataset.
+
+The technical retrieval foundation is available for the next RAG development stage.
 
 ## API Testing
 
