@@ -5,6 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Text
 
 from app.db.base import Base
+from app.core.roles import UserRole
 
 
 class User(Base):
@@ -37,6 +38,13 @@ class User(Base):
         DateTime(timezone=False),
         server_default=func.now(),
         nullable=False,
+    )
+
+    role: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=UserRole.USER.value,
+        server_default=UserRole.USER.value,
     )
 
     profile = relationship(
