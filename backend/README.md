@@ -383,6 +383,43 @@ The current retrieval process:
 
 The technical retrieval foundation is available for the next RAG development stage.
 
+## Role-Based Access Control
+
+Athena implements backend-enforced role-based authorization.
+
+### Supported roles
+
+| Role       | Permissions                                                        |
+| ---------- | ------------------------------------------------------------------ |
+| USER       | Access own profile, health profile and knowledge retrieval         |
+| RESEARCHER | USER permissions plus knowledge document contribution and indexing |
+| ADMIN      | All application permissions and role management                    |
+
+### Security
+
+- Roles are stored in PostgreSQL.
+- New accounts receive the USER role.
+- Registration does not accept role assignments.
+- Authorization is enforced through FastAPI dependencies.
+- Current roles are read from the database during authenticated requests.
+- Administrative role assignment is restricted to administrators.
+- The initial administrator is provisioned through a local bootstrap command.
+
+### Administrative endpoints
+
+| Method | Endpoint                             | Description                 |
+| ------ | ------------------------------------ | --------------------------- |
+| GET    | `/api/v1/admin/me`                   | Verify administrator access |
+| PATCH  | `/api/v1/admin/users/{user_id}/role` | Change a user's role        |
+
+### Document authorization
+
+- USER: retrieval and document reading.
+- RESEARCHER: upload and indexing.
+- ADMIN: upload and indexing.
+
+Document approval and evidence publication are handled separately by the evidence-governance workflow.
+
 ## API Testing
 
 The backend is designed to support automated tests using Pytest.
