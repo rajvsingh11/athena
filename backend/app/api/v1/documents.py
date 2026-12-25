@@ -28,6 +28,7 @@ from app.db.database import get_db
 from app.api.dependencies import get_current_user
 from app.models.user import User
 from app.models.document import Document
+from app.core.permissions import require_researcher
 
 from app.schemas.document import (
     DocumentIngestionResponse,
@@ -68,7 +69,7 @@ def ingest_document(
     title: Annotated[str, Form(min_length=1, max_length=255)],
     source: Annotated[str | None, Form()] = None,
     description: Annotated[str | None, Form()] = None,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_researcher),
     db: Session = Depends(get_db),
 ):
 
@@ -226,7 +227,7 @@ def get_document_chunks(
 def index_document(
     document_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_researcher),
 ):
 
     document = db.get(Document, document_id)
