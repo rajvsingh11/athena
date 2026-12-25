@@ -5,11 +5,13 @@ from sqlalchemy.orm import Session
 from app.models.user import User
 from app.schemas.user import UserCreate
 
+def _normalize_email(email: str) -> str:
+    return email.strip().lower()
 
 def create_user(db: Session, user_data: UserCreate) -> User:
     user = User(
         name=user_data.name,
-        email=str(user_data.email),
+        email=_normalize_email(str(user_data.email)),
     )
 
     try:

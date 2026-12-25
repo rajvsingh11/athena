@@ -27,4 +27,8 @@ class Settings:
     os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
     )
 
+    INITIAL_ADMIN_EMAIL: str | None = os.getenv(
+        "INITIAL_ADMIN_EMAIL"
+    )
+
 settings = Settings()

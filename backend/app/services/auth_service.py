@@ -7,6 +7,8 @@ from app.models.user import User
 from app.schemas.auth import RegisterRequest
 from app.core.roles import UserRole
 
+def _normalize_email(email: str) -> str:
+    return email.strip().lower()
 
 def register_user(
     db: Session,
@@ -14,7 +16,7 @@ def register_user(
 ) -> User:
     user = User(
         name=user_data.name,
-        email=str(user_data.email),
+        email=_normalize_email(str(user_data.email)),
         password_hash=hash_password(user_data.password),
         role=UserRole.USER.value,
     )
@@ -37,7 +39,7 @@ def authenticate_user(
     email: str,
     password: str,
 ) -> User | None:
-    statement = select(User).where(User.email == email)
+    statement = select(User).where(User.email == _normalize_email(email))
     user = db.scalars(statement).first()
 
     if user is None or user.password_hash is None:
