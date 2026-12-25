@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password, verify_password
 from app.models.user import User
 from app.schemas.auth import RegisterRequest
+from app.core.roles import UserRole
 
 
 def register_user(
@@ -15,6 +16,7 @@ def register_user(
         name=user_data.name,
         email=str(user_data.email),
         password_hash=hash_password(user_data.password),
+        role=UserRole.USER.value,
     )
 
     try:
