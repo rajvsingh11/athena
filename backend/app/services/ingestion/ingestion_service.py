@@ -1,4 +1,4 @@
-
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import select
@@ -55,6 +55,13 @@ class IngestionService:
         title: str,
         source: str | None = None,
         description: str | None = None,
+        publication_date: date | None = None,
+        doi: str | None = None,
+        url: str | None = None,
+        document_type: str = "other",
+        evidence_classification: str = "other",
+        topic: str | None = None,
+        uploaded_by: int | None = None,
     ) -> Document:
 
         path = Path(file_path)
@@ -119,6 +126,14 @@ class IngestionService:
                 status="processed",
                 review_status="pending_review",
                 page_count=len(pages),
+
+                publication_date=publication_date,
+                doi=doi,
+                url=url,
+                document_type=document_type,
+                evidence_classification=evidence_classification,
+                topic=topic,
+                uploaded_by=uploaded_by,
             )
 
             db.add(document)
