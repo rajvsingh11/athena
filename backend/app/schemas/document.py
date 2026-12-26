@@ -1,5 +1,5 @@
 
-from datetime import datetime
+from datetime import datetime, date
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -22,6 +22,12 @@ class DocumentIngestionResponse(BaseModel):
     page_count: int
 
     created_at: datetime
+    review_status: str
+    document_type: str
+    evidence_classification: str
+    publication_date: date | None
+    doi: str | None
+    topic: str | None
 
 
 class DocumentChunkResponse(BaseModel):
