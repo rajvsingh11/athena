@@ -2,6 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.document_chunk import DocumentChunk
+from app.models.document import Document
+from app.core.evidence import DocumentStatus
 
 from app.services.embeddings.embedding_service import (
     EmbeddingService,
@@ -20,7 +22,26 @@ class IndexingService:
         document_id: int,
         batch_size: int = 32,
     ) -> int:
+        document = db.get(
+            Document,
+            document_id,
+        )
 
+        if document is None:
+            raise ValueError(
+                "Document not found."
+            )
+
+        if document.review_status != DocumentStatus.APPROVED.value:
+            raise ValueError(
+                "Only approved documents can be indexed."
+            )
+
+        if not document.is_active:
+            raise ValueError(
+                "Inactive documents cannot be indexed."
+            )
+        
         statement = (
             select(DocumentChunk)
             .where(

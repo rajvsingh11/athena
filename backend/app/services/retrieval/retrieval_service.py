@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models.document import Document
 from app.models.document_chunk import DocumentChunk
+from app.core.evidence import DocumentStatus
 
 from app.services.embeddings.embedding_service import (
     EmbeddingService,
@@ -55,7 +56,9 @@ class RetrievalService:
                 Document.id == DocumentChunk.document_id,
             )
             .where(
-                DocumentChunk.embedding.is_not(None)
+                DocumentChunk.embedding.is_not(None),
+                Document.review_status == DocumentStatus.APPROVED.value,
+                Document.is_active.is_(True),
             )
             .order_by(distance)
             .limit(top_k)

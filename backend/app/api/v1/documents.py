@@ -29,7 +29,7 @@ from app.db.database import get_db
 from app.api.dependencies import get_current_user
 from app.models.user import User
 from app.models.document import Document
-from app.core.permissions import require_researcher
+from app.core.permissions import require_researcher, require_admin
 from app.core.roles import UserRole
 
 from app.schemas.document import (
@@ -264,7 +264,7 @@ def get_document_chunks(
 def index_document(
     document_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_researcher),
+    current_user: User = Depends(require_admin),
 ):
 
     document = db.get(Document, document_id)
