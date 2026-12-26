@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated
+from datetime import date
 
 from fastapi import HTTPException
 
@@ -28,7 +29,8 @@ from app.db.database import get_db
 from app.api.dependencies import get_current_user
 from app.models.user import User
 from app.models.document import Document
-from app.core.permissions import require_researcher
+from app.core.permissions import require_researcher, require_admin
+from app.core.roles import UserRole
 
 from app.schemas.document import (
     DocumentIngestionResponse,
@@ -39,6 +41,11 @@ from app.services.ingestion.ingestion_service import (
     IngestionService,
     DocumentAlreadyExistsError,
     DocumentProcessingError,
+)
+
+from app.core.evidence import (
+    DocumentType,
+    EvidenceClassification,
 )
 
 
@@ -71,6 +78,12 @@ def ingest_document(
     description: Annotated[str | None, Form()] = None,
     current_user: User = Depends(require_researcher),
     db: Session = Depends(get_db),
+    publication_date: Annotated[date | None, Form()] = None,
+    doi: Annotated[str | None, Form()] = None,
+    url: Annotated[str | None, Form()] = None,
+    document_type: Annotated[str, Form()] = "other",
+    evidence_classification: Annotated[str, Form()] = "other",
+    topic: Annotated[str | None, Form()] = None,
 ):
 
     if not file.filename:
@@ -120,12 +133,36 @@ def ingest_document(
 
                 temp_file.write(block)
 
+        try:
+            validated_document_type = DocumentType(
+                document_type
+            )
+
+            validated_evidence_classification = (
+                EvidenceClassification(evidence_classification)
+            )
+
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail="Invalid document type or evidence classification.",
+            ) from exc
+        
         document = ingestion_service.ingest_document(
             db=db,
             file_path=temporary_path,
             title=title,
             source=source,
             description=description,
+            publication_date=publication_date,
+            doi=doi,
+            url=url,
+            document_type=validated_document_type.value,
+            evidence_classification=(
+                validated_evidence_classification.value
+            ),
+            topic=topic,
+            uploaded_by=current_user.id,
         )
 
         logger.info(
@@ -227,7 +264,7 @@ def get_document_chunks(
 def index_document(
     document_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_researcher),
+    current_user: User = Depends(require_admin),
 ):
 
     document = db.get(Document, document_id)

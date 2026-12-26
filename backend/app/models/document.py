@@ -9,6 +9,8 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     func,
+    Boolean,
+    Date
 )
 
 from sqlalchemy.orm import (
@@ -18,6 +20,7 @@ from sqlalchemy.orm import (
 )
 
 from app.db.base import Base
+from app.core.evidence import DocumentStatus
 
 
 class Document(Base):
@@ -62,9 +65,10 @@ class Document(Base):
     )
 
     status: Mapped[str] = mapped_column(
-        String(20),
+        String(30),
         nullable=False,
-        default="processed",
+        default=DocumentStatus.PENDING_REVIEW.value,
+        server_default=DocumentStatus.PENDING_REVIEW.value,
     )
 
     page_count: Mapped[int] = mapped_column(
@@ -79,9 +83,90 @@ class Document(Base):
         nullable=False,
     )
 
+    publication_date: Mapped[Date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
+    doi: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    url: Mapped[str | None] = mapped_column(
+        String(1000),
+        nullable=True,
+    )
+
+    document_type: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+        default="other",
+        server_default="other",
+    )
+
+    evidence_classification: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+        default="other",
+        server_default="other",
+    )
+
+    topic: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    review_status: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+        default=DocumentStatus.PENDING_REVIEW.value,
+        server_default=DocumentStatus.PENDING_REVIEW.value,
+    )
+
+    reviewed_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=False),
+        nullable=True,
+    )
+
+    review_notes: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    uploaded_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    supersedes_document_id: Mapped[int | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+
     chunks = relationship(
         "DocumentChunk",
         back_populates="document",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+
+    superseded_document = relationship(
+        "Document",
+        remote_side="Document.id",
+        foreign_keys=[supersedes_document_id],
+        backref="superseding_versions",
     )
