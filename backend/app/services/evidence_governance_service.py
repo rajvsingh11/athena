@@ -224,3 +224,80 @@ class EvidenceGovernanceService:
         return list(
             db.scalars(statement).all()
         )
+
+    def supersede_document(
+        self,
+        db: Session,
+        old_document_id: int,
+        new_document_id: int,
+        actor_id: int,
+        notes: str,
+    ) -> Document:
+
+        old_document = self.get_document(
+            db,
+            old_document_id,
+        )
+
+        new_document = self.get_document(
+            db,
+            new_document_id,
+        )
+
+        if old_document.review_status != DocumentStatus.APPROVED.value:
+            raise InvalidDocumentTransitionError(
+                "Only approved documents can be superseded."
+            )
+
+        if new_document.review_status != DocumentStatus.APPROVED.value:
+            raise InvalidDocumentTransitionError(
+                "The replacement must be approved first."
+            )
+
+        if old_document.id == new_document.id:
+            raise InvalidDocumentTransitionError(
+                "A document cannot supersede itself."
+            )
+
+        if new_document.supersedes_document_id is not None:
+            raise InvalidDocumentTransitionError(
+                "The replacement document is already linked to another version."
+            )
+
+        previous_status = old_document.review_status
+
+        old_document.review_status = DocumentStatus.SUPERSEDED.value
+        old_document.is_active = False
+
+        new_document.supersedes_document_id = old_document.id
+        new_document.is_active = True
+
+        db.add_all([
+            EvidenceAuditLog(
+                document_id=old_document.id,
+                actor_id=actor_id,
+                action="superseded",
+                previous_status=previous_status,
+                new_status=old_document.review_status,
+                notes=notes,
+            ),
+            EvidenceAuditLog(
+                document_id=new_document.id,
+                actor_id=actor_id,
+                action="version_linked",
+                previous_status=DocumentStatus.APPROVED.value,
+                new_status=DocumentStatus.APPROVED.value,
+                notes=f"Supersedes document {old_document.id}: {notes}",
+            ),
+        ])
+
+        try:
+            db.commit()
+            db.refresh(old_document)
+            db.refresh(new_document)
+
+            return new_document
+
+        except Exception:
+            db.rollback()
+            raise
