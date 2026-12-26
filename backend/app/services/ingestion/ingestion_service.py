@@ -117,6 +117,7 @@ class IngestionService:
                 source=source,
                 description=description,
                 status="processed",
+                review_status="pending_review",
                 page_count=len(pages),
             )
 
