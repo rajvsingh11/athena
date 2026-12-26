@@ -11,6 +11,7 @@ from app.core.evidence import (
     DocumentType,
     EvidenceClassification,
     DocumentStatus,
+    ReviewDecision,
 )
 
 
@@ -74,3 +75,26 @@ class EvidenceDocumentResponse(BaseModel):
     reviewed_at: datetime | None
 
     created_at: datetime
+
+
+class EvidenceReviewRequest(BaseModel):
+
+    decision: ReviewDecision
+
+    notes: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+
+class EvidenceReviewResponse(BaseModel):
+
+    document_id: int
+
+    title: str
+
+    review_status: str
+
+    reviewed_by: int | None
+
+    review_notes: str | None
