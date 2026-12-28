@@ -17,3 +17,5 @@ python-multipart>=0.0.9
 
 pgvector
 sentence-transformers
+
+groq>=0.30.0,<1.0
